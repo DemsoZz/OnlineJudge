@@ -1,6 +1,8 @@
 package com.fish.kexieOnlineJudge.controller
 
 import com.fish.kexieOnlineJudge.common.Result
+import com.fish.kexieOnlineJudge.entity.dto.exam.InsertExamDTO
+import com.fish.kexieOnlineJudge.entity.dto.topic.InsertSubmissionDTO
 import com.fish.kexieOnlineJudge.entity.dto.topic.InsertTopicDTO
 import com.fish.kexieOnlineJudge.entity.dto.topic.UpdateTopicDTO
 import com.fish.kexieOnlineJudge.entity.pojo.label.Label
@@ -25,6 +27,12 @@ class TopicController(val topicService: TopicService, val topicLabelService: Top
      */
     @PostMapping("/admin/topic/add")
     fun addTopic(@RequestBody @Valid insertTopicDTO: InsertTopicDTO?): Result<*> {
+        return topicService.addTopicWithExample(insertTopicDTO!!)
+    }
+
+    //用户创建题目
+    @PostMapping("/user/topic/add")
+    fun userAddTopic(@RequestBody @Valid insertTopicDTO: InsertTopicDTO?): Result<*> {
         return topicService.addTopicWithExample(insertTopicDTO!!)
     }
 
@@ -57,14 +65,37 @@ class TopicController(val topicService: TopicService, val topicLabelService: Top
     }
 
     /**
-     * 禁用/启用 题目
+     * 获取该题目id已经选的标签
+     * @param topicId 题目id
+     * @return 所有选了的标签
+     */
+    @GetMapping("/admin/topic/getxuanLabel/{topicId}")
+    fun getxuanLabels(
+        @PathVariable topicId: Long?,
+        @RequestParam(defaultValue = "1") pageNo: Int,
+        @RequestParam(defaultValue = "20") pageSize: Int
+    ): Result<Page<Label>> {
+        return topicLabelService.getxuanLabels(topicId!!,pageNo, pageSize)
+    }
+
+    @PutMapping("/admin/topic/addLabe/{topicId}")
+    fun addLabel(
+        @PathVariable topicId: Long?,
+
+        @RequestParam labelId :ArrayList<Long>?
+    ): Result<*> {
+        return topicLabelService.addLabel(topicId,labelId)
+    }
+
+    /**
+     * 修改 题目状态
      * @param topicId 题目id
      * @return 响应code为200表示成功
      */
     @PutMapping("/admin/topic/changeStatus/{topicId}")
     fun changeStatus(
         @PathVariable topicId: Long?,
-        @RequestParam(defaultValue = "false") action: Boolean
+        @RequestParam(defaultValue = "0") action: Int
     ): Result<*> {
         return topicService.changeStatus(topicId!!, action)
     }
@@ -75,10 +106,10 @@ class TopicController(val topicService: TopicService, val topicLabelService: Top
      * @param labelIds 一些标签的id
      * @return 响应code为200表示成功
      */
-    @DeleteMapping("/admin/topic/deleteLabel/{topicId}")
+    @PutMapping("/admin/topic/deleteLabel/{topicId}")
     fun deleteTopicLabel(
         @PathVariable topicId: Long?,
-        @RequestBody @NotEmpty(message = "必须选择一个标签") labelIds: ArrayList<Long>?
+        @RequestParam @NotEmpty(message = "必须选择一个标签") labelIds: ArrayList<Long>?
     ): Result<*> {
         return topicLabelService.removeLabels(topicId!!, labelIds!!)
     }
@@ -98,7 +129,7 @@ class TopicController(val topicService: TopicService, val topicLabelService: Top
     }
 
     /**
-     * 获取所以题目
+     * 获取所有题目
      * @return 所有启用的题目
      */
     @GetMapping("/topic/gets")
@@ -130,5 +161,13 @@ class TopicController(val topicService: TopicService, val topicLabelService: Top
         @RequestParam(defaultValue = "20") pageSize: Int
     ): Result<Page<TopicVO>> {
         return topicService.search(keyword, pageNo, pageSize)
+    }
+
+    //提交记录
+    @PostMapping("/code/submission")
+    fun submission(
+        @RequestBody @Valid insertSubmissionDTO: InsertSubmissionDTO
+    ): Result<*> {
+        return topicService.insertSubmission(insertSubmissionDTO)
     }
 }

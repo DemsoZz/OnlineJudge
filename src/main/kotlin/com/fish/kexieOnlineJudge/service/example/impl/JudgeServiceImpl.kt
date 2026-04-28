@@ -28,6 +28,7 @@ class JudgeServiceImpl(
     val exampleService: ExampleService,
     val judgeFeign: JudgeFeign
 ): JudgeService {
+    // 业务少
     override fun runTest(runTestDTO: RunTestDTO): Result<TestResultVO> {
         val runTestResult: RunTestResultDTO
         try {

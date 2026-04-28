@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fish.kexieOnlineJudge.mapper.ranking.SubmissionMapper">
+
+    <select id="selectUserStatsByPeriod" resultType="com.fish.kexieOnlineJudge.entity.pojo.rankingList.UserStats">
+        SELECT
+            user_id,
+            COUNT(*) as total_submissions,
+            SUM(CASE WHEN status = 'AC' THEN 1 ELSE 0 END) as ac_submissions
+        FROM oj_submission
+        WHERE submit_time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY user_id
+    </select>
+    <select id="selectUserStatsByExamId" resultType="com.fish.kexieOnlineJudge.entity.pojo.rankingList.UserStats">
+        SELECT
+            user_id,
+            COUNT(*) as total_submissions,
+            SUM(CASE WHEN status = 'AC' THEN 1 ELSE 0 END) as ac_submissions
+        FROM oj_submission
+        WHERE exam_id = #{examId}
+        GROUP BY user_id
+    </select>
+    <select id="selectUserStatsByTopicIds" resultType="com.fish.kexieOnlineJudge.entity.vo.TopicStatsVO">
+        SELECT
+        topic_id,
+        COUNT(*) as total_submissions,
+        SUM(CASE WHEN status = 'AC' THEN 1 ELSE 0 END) as ac_submissions
+        FROM oj_submission
+        WHERE exam_id = #{examId} AND topic_id IN
+        <foreach item='topicId' collection='topicIds' open='(' separator=',' close=')'>
+            #{topicId}
+        </foreach>
+        GROUP BY topic_id
+    </select>
+
+
+</mapper>

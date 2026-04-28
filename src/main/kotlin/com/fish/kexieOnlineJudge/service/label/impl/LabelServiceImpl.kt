@@ -23,6 +23,14 @@ class LabelServiceImpl : ServiceImpl<LabelMapper, Label>(), com.fish.kexieOnline
         if (i > 0) return success<Any>()
         throw ServiceException(ServiceExceptionEnum.OPERATE_ERROR)
     }
+    @Transactional
+    override fun deleteLabelByName(label: Label): Result<*> {
+        val wrapper = QueryWrapper.create().select().from(LABEL)
+            .where(LABEL.LABEL_NAME.eq(label.labelName))
+        val i =mapper!!.deleteByQuery(wrapper)
+        if (i > 0) return success<Any>()
+        throw ServiceException(ServiceExceptionEnum.OPERATE_ERROR)
+    }
 
     @Transactional
     override fun addLabelBatch(labels: InsertLabelsDTO): Result<*> {
@@ -76,4 +84,6 @@ class LabelServiceImpl : ServiceImpl<LabelMapper, Label>(), com.fish.kexieOnline
         val labelPage = mapper.paginate(Page.of(pageNo, pageSize), wrapper)
         return success(labelPage)
     }
+
+
 }

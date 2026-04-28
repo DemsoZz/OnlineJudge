@@ -1,6 +1,7 @@
 package com.fish.kexieOnlineJudge.service.topic
 
 import com.fish.kexieOnlineJudge.common.Result
+import com.fish.kexieOnlineJudge.entity.dto.topic.InsertSubmissionDTO
 import com.fish.kexieOnlineJudge.entity.dto.topic.InsertTopicDTO
 import com.fish.kexieOnlineJudge.entity.dto.topic.UpdateTopicDTO
 import com.fish.kexieOnlineJudge.entity.pojo.topic.Topic
@@ -21,7 +22,7 @@ interface TopicService : IService<Topic> {
      * @param topicId 题目id
      * @return 封装好的响应信息
      */
-    fun changeStatus(topicId: Long?, action: Boolean): Result<*>
+    fun changeStatus(topicId: Long?, action: Int): Result<*>
 
     /**
      * 更新题目信息
@@ -48,4 +49,6 @@ interface TopicService : IService<Topic> {
      * @param keyword 关键词
      */
     fun search(keyword: String, pageNo: Int, pageSize: Int): Result<Page<TopicVO>>
+
+    fun insertSubmission(insertSubmissionDTO: InsertSubmissionDTO): Result<*>
 }

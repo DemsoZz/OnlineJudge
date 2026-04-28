@@ -22,12 +22,16 @@ open class TopicSolutionComment: Serializable {
     val commentId: Long? = null
     val userId: String? = null
     val solutionId: Long? = null
+    val filePath:String? = null
     /**
      * 父评论的id，作为鉴别是否为二级评论的标志
      */
     val parentId: Long? = null
     val commentContent: String? = null
     val enabled: Boolean? = null
+    var isRead: Boolean = false
+    val atId:Long? = null
+    val upId: Long? = null
     @JsonSerialize(using = LocalDateTimeSerializer::class)
     @JsonDeserialize(using = LocalDateTimeDeserializer::class)
     val createTime: LocalDateTime? = null

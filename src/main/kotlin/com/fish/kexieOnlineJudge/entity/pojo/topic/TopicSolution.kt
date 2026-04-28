@@ -23,6 +23,7 @@ open class TopicSolution: Serializable {
     val topicId: Long? = null
     val title: String? = null
     val solutionContent: String? = null
+    val userId: String? = null
     /**
      * 置顶
      */

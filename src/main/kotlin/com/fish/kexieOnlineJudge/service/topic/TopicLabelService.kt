@@ -13,7 +13,7 @@ interface TopicLabelService : IService<TopicLabel> {
      * @param labelIds 一些标签id
      * @return 封装好的响应信息
      */
-    fun addLabelToTopic(topicId: Long, labelIds: ArrayList<Long>): Result<*>
+    fun addLabelToTopic(topicId: Long, labelIds: ArrayList<Long>?): Result<*>
 
     /**
      * 获取可选的id
@@ -29,4 +29,7 @@ interface TopicLabelService : IService<TopicLabel> {
      * @return 封装好的响应信息
      */
     fun removeLabels(topicId: Long, labelsIds: ArrayList<Long>): Result<*>
+    fun addLabel(topicId: Long?, labelId: ArrayList<Long>?): Result<*>
+    fun getxuanLabels(topicId: Long, pageNo: Int, pageSize: Int): Result<Page<Label>>
+
 }

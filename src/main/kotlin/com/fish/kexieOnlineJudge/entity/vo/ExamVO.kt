@@ -24,4 +24,5 @@ class ExamVO: Serializable {
     var host: UploadAccount? = null
     var topicVOS: ArrayList<TopicVO>? = null
     var participantNumber: Long? = null
+    var enabled: Boolean? = null
 }

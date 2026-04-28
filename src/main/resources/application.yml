@@ -1,14 +1,14 @@
-# spring
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.zaxxer.hikari.HikariDataSource
-    username: username
-    password: password
-    url: jdbc:mysql://your_url/kexie_open_judge?useUnicode=true&characterEncoding=UTF-8
+    username: userdsz
+    password: dsz
+    url: jdbc:mysql://mysql:3306/first?useUnicode=true&characterEncoding=UTF-8
+
   data:
     redis:
-      host: your_url
+      host: redis
       database: 0
       port: 6379
       timeout: 3000ms
@@ -18,7 +18,19 @@ spring:
           max-wait: -1
           max-idle: 8
           min-idle: 0
-      password: Qx310320.n
+      password: 1234567
+
+  cloud:
+    openfeign:
+      client:
+        default-config:
+          connectTimeout: 5000
+          readTimeout: 10000
+
+app:
+  file:
+    upload-dir: /app/uploads
+
 # mybatis-flex
 mybatis-flex:
   mapper-locations: classpath:/mapper/*.xml
@@ -31,8 +43,7 @@ mybatis-flex:
 logging:
   level:
     com.fish.kexieOnlineJudge.mapper: debug
-#  file:
-#    name: D:/log/oj.log
+
 jwt:
   secret: b474a99a2705e23cf905a484ec6d14ef58b56bbe62e9292783466ec363b5072d
   expireTime: 604800

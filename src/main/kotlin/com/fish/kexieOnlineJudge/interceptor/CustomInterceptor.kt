@@ -11,6 +11,7 @@ import java.io.InputStreamReader
 import java.util.*
 
 @Component
+//HandlerInterceptor 接口，用于在请求处理前拦截和处理请求
 class CustomInterceptor : HandlerInterceptor {
     @Throws(Exception::class)
     override fun preHandle(request: HttpServletRequest, response: HttpServletResponse, handler: Any): Boolean {
@@ -29,6 +30,7 @@ class CustomInterceptor : HandlerInterceptor {
                     buffer.append(" ")
                 }
             }
+        // 打印请求体中的数据
         if (request.inputStream.readAllBytes().isNotEmpty())
             BufferedReader(InputStreamReader(request.inputStream)).use {
                 it.forEachLine {line ->
@@ -40,6 +42,8 @@ class CustomInterceptor : HandlerInterceptor {
             log.info("参数: {}", buffer)
         return super.preHandle(request, response, handler)
     }
+
+    // 日志记录器
     companion object {
         private val log = LoggerFactory.getLogger(CustomInterceptor::class.java)
     }

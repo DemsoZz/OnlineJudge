@@ -10,4 +10,7 @@ interface ColumnTopicService : IService<ColumnTopic> {
     fun getOptionalTopic(columnId: Long, pageNo: Int, pageSize: Int) : Result<Page<TopicVO>>
     fun addTopicToColumn(columnId: Long, topicIds: ArrayList<Long>) : Result<*>
     fun removeTopic(columnId: Long, topicIds: ArrayList<Long>) : Result<*>
+    fun addTopic(columnId: Long, topicId: ArrayList<Long>): Result<*>
+    fun shanTopic(columnId: Long, topicId: Long): Result<*>
+     fun getKexuanTopic(columnId: Long, pageNo: Int, pageSize: Int): Result<Page<TopicVO>>
 }

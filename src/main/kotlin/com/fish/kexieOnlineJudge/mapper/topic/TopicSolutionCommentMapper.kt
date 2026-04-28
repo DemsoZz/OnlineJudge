@@ -12,6 +12,6 @@ import org.apache.ibatis.annotations.Insert
  * @since 2023-11-14
  */
 interface TopicSolutionCommentMapper : BaseMapper<TopicSolutionComment?> {
-    @Insert("insert into oj_topic_solution_comment(user_id, solution_id, parent_id, comment_content) value (#{userId}, #{solutionId}, #{parentId}, #{commentContent})")
+    @Insert("insert into oj_topic_solution_comment(user_id,up_id, solution_id, parent_id, comment_content,file_path,at_id) value (#{userId},#{upId}, #{solutionId}, #{parentId}, #{commentContent},#{filePath},#{atId})")
     fun addComment(insertTopicSolutionCommentDTO: InsertTopicSolutionCommentDTO): Int
 }

@@ -46,9 +46,11 @@ class JwtUtil {
             .compact();
     }
 
+    // 解析jwt
     private fun parseClaim(token: String): Jws<Claims> {
+        // 创建一个 JWT（JSON Web Token）解析器
         return Jwts.parser()
-            .verifyWith(Keys.hmacShaKeyFor(secret!!.toByteArray()))
+            .verifyWith(Keys.hmacShaKeyFor(secret!!.toByteArray())) // 使用提供的密钥
             .build()
             .parseSignedClaims(token)
     }

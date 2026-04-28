@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/first
+      - SPRING_DATASOURCE_USERNAME=userdsz
+      - SPRING_DATASOURCE_PASSWORD=dsz
+      - APP_FILE_UPLOAD_DIR=/app/uploads/comment
+      - APP_FILE_AVATAR_DIR=/app/uploads/avatar
+      - APP_FILE_BASE_URL=http://localhost:8080/avatar/
+
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=1234567
+      - SPRING_DATA_REDIS_DATABASE=0
+      - SPRING_DATA_REDIS_TIMEOUT=3000
+      - SPRING_DATA_REDIS_LETTUCE_POOL_MAX_ACTIVE=20
+      - SPRING_DATA_REDIS_LETTUCE_POOL_MAX_WAIT=-1
+      - SPRING_DATA_REDIS_LETTUCE_POOL_MAX_IDLE=8
+      - SPRING_DATA_REDIS_LETTUCE_POOL_MIN_IDLE=0
+
+      - SPRING_CLOUD_OPENFEIGN_CLIENT_DEFAULTCONFIG_CONNECTTIMEOUT=5000
+      - SPRING_CLOUD_OPENFEIGN_CLIENT_DEFAULTCONFIG_READTIMEOUT=10000
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app-network
+    volumes:
+      - uploads_volume:/app/uploads
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=first
+      - MYSQL_USER=userdsz
+      - MYSQL_PASSWORD=dsz
+      - MYSQL_ROOT_PASSWORD=dsz
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app-network
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:latest
+    environment:
+      - REDIS_PASSWORD=1234567
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --requirepass 1234567 --appendonly yes
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "1234567", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql-data:
+  redis-data:
+  uploads_volume:
+
+networks:
+  app-network:
+    driver: bridge

@@ -74,4 +74,9 @@ class LabelController(val labelService: com.fish.kexieOnlineJudge.service.label.
     fun deleteLabel(@PathVariable labelId: Long?): Result<*> {
         return labelService.deleteLabel(labelId!!)
     }
+
+    @PostMapping("/admin/label/delete")
+    fun deleteLabelByName(@RequestBody @Valid label: Label?): Result<*> {
+        return labelService.deleteLabelByName(label!!)
+    }
 }

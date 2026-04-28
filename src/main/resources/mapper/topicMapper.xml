@@ -9,16 +9,17 @@
         </selectKey>
         insert into oj_topic
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            `upload_user_id`, `title`, `content`, `difficulty`, `limited_memory`, `limited_time`, `input_describe`, `output_describe`,
+            `upload_user_id`, `title`, `content`, `difficulty`, `limited_memory`, `limited_time`, `input_describe`, `output_describe`,`topic_enabled`,
             <if test="precautions != null">`precautions`,</if>
             <if test="from != null">`from`,</if>
         </trim>
         <trim prefix="values(" suffix=")" suffixOverrides=",">
-            #{uploadUserId}, #{title}, #{content}, #{difficulty}, #{limitedMemory}, #{limitedTime}, #{inputDescribe}, #{outputDescribe},
+            #{uploadUserId}, #{title}, #{content}, #{difficulty}, #{limitedMemory}, #{limitedTime}, #{inputDescribe}, #{outputDescribe},#{topicEnabled},
             <if test="precautions != null">#{precautions},</if>
             <if test="from != null">#{from},</if>
         </trim>
     </insert>
+
     <update id="updateTopic" parameterType="com.fish.kexieOnlineJudge.entity.dto.topic.UpdateTopicDTO">
         update oj_topic
         <set>
@@ -35,4 +36,45 @@
         </set>
         where topic_id = #{topicId}
     </update>
+
+    <!-- 分页查询结果映射 -->
+    <resultMap id="topicWithLabelsResultMap" type="com.fish.kexieOnlineJudge.entity.vo.TopicVO">
+        <id property="topicId" column="topic_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+
+        <collection property="labels" ofType="com.fish.kexieOnlineJudge.entity.pojo.label.Label">
+            <id property="labelId" column="label_id"/>
+            <result property="labelName" column="label_name"/>
+        </collection>
+
+    </resultMap>
+
+    <!-- 优化后的分页查询 -->
+    <select id="selectOptionalTopics" resultMap="topicWithLabelsResultMap">
+        SELECT
+            t.topic_id,
+            t.title,
+            t.content,
+            GROUP_CONCAT(l.label_name SEPARATOR ',') AS labels
+        FROM
+            (SELECT topic_id, title, content
+             FROM oj_topic
+             WHERE topic_enabled = 1
+             ORDER BY topic_id
+             LIMIT #{offset}, #{pageSize}) AS t
+                LEFT JOIN oj_topic_label tl ON tl.topic_id = t.topic_id
+                LEFT JOIN oj_label l ON l.label_id = tl.label_id
+                LEFT JOIN oj_column_topic ct ON ct.topic_id = t.topic_id AND ct.column_id = #{columnId}
+        WHERE ct.topic_id IS NULL
+        GROUP BY t.topic_id
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="countOptionalTopics" resultType="int">
+        SELECT COUNT(*)
+        FROM oj_topic t
+                 LEFT JOIN oj_column_topic ct ON ct.topic_id = t.topic_id AND ct.column_id = #{columnId}
+        WHERE ct.topic_id IS NULL AND t.topic_enabled = 1
+    </select>
 </mapper>

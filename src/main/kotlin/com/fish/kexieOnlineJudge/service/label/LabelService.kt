@@ -54,4 +54,5 @@ interface LabelService : IService<Label> {
      * @param keyword 关键词
      */
     fun search(keyword: String, pageNo: Int, pageSize: Int): Result<Page<Label>>
+     fun deleteLabelByName(label: Label): Result<*>
 }

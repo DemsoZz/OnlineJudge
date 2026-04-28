@@ -6,4 +6,5 @@ import com.mybatisflex.core.service.IService
 
 interface ExamTopicService: IService<ExamTopic> {
     fun addTopicsToExam(examId: Long, examTopics: ArrayList<ExamTopic>): Result<*>
+    fun updateTopicsToExam(examId: Long, examTopic: ArrayList<ExamTopic>?): Result<*>
 }

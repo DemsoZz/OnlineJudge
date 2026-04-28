@@ -6,7 +6,7 @@ import com.mybatisflex.annotation.Table
 import java.io.Serializable
 
 /**
- * 实体类。
+ * 实体类。样例
  *
  * @author fish
  * @since 2023-11-14

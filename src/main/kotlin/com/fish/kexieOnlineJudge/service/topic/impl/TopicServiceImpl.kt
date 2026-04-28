@@ -2,6 +2,7 @@ package com.fish.kexieOnlineJudge.service.topic.impl
 
 import com.fish.kexieOnlineJudge.common.Result
 import com.fish.kexieOnlineJudge.entity.dto.example.InsertExampleDTO
+import com.fish.kexieOnlineJudge.entity.dto.topic.InsertSubmissionDTO
 import com.fish.kexieOnlineJudge.entity.dto.topic.InsertTopicDTO
 import com.fish.kexieOnlineJudge.entity.dto.topic.UpdateTopicDTO
 import com.fish.kexieOnlineJudge.entity.pojo.label.table.LabelTableDef.LABEL
@@ -13,6 +14,7 @@ import com.fish.kexieOnlineJudge.exception.ServiceException
 import com.fish.kexieOnlineJudge.exception.ServiceExceptionEnum
 import com.fish.kexieOnlineJudge.mapper.example.ExampleMapper
 import com.fish.kexieOnlineJudge.mapper.topic.TopicMapper
+import com.fish.kexieOnlineJudge.service.message.MessageService
 import com.fish.kexieOnlineJudge.service.topic.TopicLabelService
 import com.fish.kexieOnlineJudge.service.topic.TopicService
 import com.fish.kexieOnlineJudge.utils.ResultUtil.success
@@ -26,7 +28,12 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-class TopicServiceImpl(val exampleMapper: ExampleMapper, val topicLabelService: TopicLabelService): ServiceImpl<TopicMapper, Topic>(), TopicService {
+class TopicServiceImpl(
+    val exampleMapper: ExampleMapper,
+    val topicLabelService: TopicLabelService,
+    val topicMapper: TopicMapper,
+    val messageService: MessageService
+): ServiceImpl<TopicMapper, Topic>(), TopicService {
     @Transactional
     override fun addTopicWithExample(insertTopicDTO: InsertTopicDTO): Result<*> {
         insertTopicDTO.examples?.let {
@@ -34,6 +41,12 @@ class TopicServiceImpl(val exampleMapper: ExampleMapper, val topicLabelService: 
             addExamples(insertTopicDTO.examples, topicId)
             insertTopicDTO.labelsId?.let {
                 topicLabelService.addLabelToTopic(topicId, insertTopicDTO.labelsId)
+                insertTopicDTO.columnId?.let {
+                    topicMapper.addTopicToColumn(topicId, insertTopicDTO.columnId)
+                    if(insertTopicDTO.topicEnabled==2) {
+                        messageService.addAdminMessage(insertTopicDTO.topicId!!)
+                    }
+                }
                 return success<Any>()
             }
         }
@@ -58,10 +71,10 @@ class TopicServiceImpl(val exampleMapper: ExampleMapper, val topicLabelService: 
     }
 
     @Transactional
-    override fun changeStatus(topicId: Long?, action: Boolean): Result<*> {
+    override fun changeStatus(topicId: Long?, action: Int): Result<*> {
         topicId?.let {
             val update = UpdateChain.of(Topic::class.java)
-                .set(Topic::enabled.column, action)
+                .set(Topic::topicEnabled.column, action)
                 .where(Topic::topicId eq topicId)
                 .update()
             if (update)
@@ -87,10 +100,11 @@ class TopicServiceImpl(val exampleMapper: ExampleMapper, val topicLabelService: 
             .select(TOPIC.ALL_COLUMNS, LABEL.ALL_COLUMNS).from(TOPIC)
             .leftJoin<QueryWrapper>(TOPIC_LABEL)
             .on(TOPIC.TOPIC_ID.eq(TOPIC_LABEL.TOPIC_ID))
-            .and(TOPIC.ENABLED.eq(true))
+            .and ( TOPIC.TOPIC_ENABLED.eq(true) )
             .leftJoin<QueryWrapper>(LABEL)
             .on(LABEL.LABEL_ID.eq(TOPIC_LABEL.LABEL_ID))
         val topicVOS = mapper!!.paginateWithRelationsAs(Page.of(pageNo, pageSize), wrapper, TopicVO::class.java)
+
         return success(topicVOS)
     }
 
@@ -102,7 +116,7 @@ class TopicServiceImpl(val exampleMapper: ExampleMapper, val topicLabelService: 
                 .on(TOPIC.TOPIC_ID.eq(TOPIC_LABEL.TOPIC_ID))
                 .leftJoin<QueryWrapper>(LABEL)
                 .on(LABEL.LABEL_ID.eq(TOPIC_LABEL.LABEL_ID))
-                .where(TOPIC.ENABLED.eq(true)).and(TOPIC_LABEL.TOPIC_ID.eq(topicId))
+                .where(TOPIC.TOPIC_ENABLED.eq(true)).and(TOPIC.TOPIC_ID.eq(topicId))
             val topicVO = mapper!!.selectOneWithRelationsByQueryAs(wrapper, TopicVO::class.java)
             topicVO?.let {
                 return success(topicVO)
@@ -118,10 +132,11 @@ class TopicServiceImpl(val exampleMapper: ExampleMapper, val topicLabelService: 
             .select(TOPIC.ALL_COLUMNS, LABEL.ALL_COLUMNS).from(TOPIC)
             .leftJoin<QueryWrapper>(TOPIC_LABEL)
             .on(TOPIC.TOPIC_ID.eq(TOPIC_LABEL.TOPIC_ID))
-            .and(TOPIC.ENABLED.eq(true))
+            .and(TOPIC.TOPIC_ENABLED.eq(true))
             .leftJoin<QueryWrapper>(LABEL)
             .on(LABEL.LABEL_ID.eq(TOPIC_LABEL.LABEL_ID))
             .where(TOPIC.TITLE.like(keyword))
+            .and(TOPIC.TOPIC_ENABLED.eq(true))
             .or(TOPIC.CONTENT.like(keyword))
             .or(TOPIC.TOPIC_ID.`in`(
                 QueryWrapper.create()
@@ -133,5 +148,13 @@ class TopicServiceImpl(val exampleMapper: ExampleMapper, val topicLabelService: 
         if (topicVOS.records.size > 0)
             return success(topicVOS)
         throw ServiceException(ServiceExceptionEnum.NOT_FOUND)
+    }
+
+    override fun insertSubmission(insertSubmissionDTO: InsertSubmissionDTO): Result<*> {
+        val i = mapper.insertSubmission(insertSubmissionDTO)
+        if(i>0){
+            return success(i)
+        }
+        throw ServiceException(ServiceExceptionEnum.OPERATE_ERROR)
     }
 }

@@ -24,6 +24,9 @@ interface AccountService : IService<Account> {
      */
     fun register(registerAccountDTO: RegisterAccountDTO): Result<*>
 
+    fun getAccount(nickname:String): Result<*>
+
+
     /**
      * 修改用户信息服务，必须是已经登陆用户才可以使用(基于SpringSecurity实现)
      * @return 封装好的响应信息
@@ -59,4 +62,7 @@ interface AccountService : IService<Account> {
      * @param passwordDTO 改密对象
      */
     fun changePassword(passwordDTO: PasswordDTO): Result<*>
+    fun avatar(avatarPath: String): Result<*>
+    fun allgets(): Result<*>
+    fun getCards(): Result<*>
 }

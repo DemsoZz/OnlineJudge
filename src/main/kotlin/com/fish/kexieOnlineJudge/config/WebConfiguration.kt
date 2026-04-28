@@ -2,12 +2,14 @@ package com.fish.kexieOnlineJudge.config
 
 import com.fish.kexieOnlineJudge.filter.RepeatableRequestFilter
 import com.fish.kexieOnlineJudge.interceptor.CustomInterceptor
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.web.servlet.FilterRegistrationBean
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 
 @Configuration
@@ -18,6 +20,7 @@ class WebConfiguration(val customInterceptor: CustomInterceptor) : WebMvcConfigu
     override fun addCorsMappings(registry: CorsRegistry) {
         registry.addMapping("/**")
             .allowedOriginPatterns("*")
+//            .allowedOrigins("http://localhost:5500")
             .allowCredentials(true)
             .allowedMethods(CorsConfiguration.ALL)
             .allowedHeaders(CorsConfiguration.ALL)
@@ -38,5 +41,14 @@ class WebConfiguration(val customInterceptor: CustomInterceptor) : WebMvcConfigu
         bean.filter = RepeatableRequestFilter()
         bean.addUrlPatterns("/**")
         return bean
+    }
+
+    @Value("\${app.file.upload-dir:/app/uploads}")
+    lateinit var uploadDir: String
+
+    override fun addResourceHandlers(registry: ResourceHandlerRegistry) {
+        // 映射评论图片访问路径
+        registry.addResourceHandler("/file/comment/**")
+            .addResourceLocations("file:$uploadDir/")
     }
 }

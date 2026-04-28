@@ -9,7 +9,7 @@ import com.mybatisflex.core.paginate.Page
 import com.mybatisflex.core.service.IService
 
 interface ExamService: IService<Exam> {
-    fun getExams(pageNo: Int, pageSize: Int): Result<Page<ExamVO>>
+    fun getExams(pageNo: Int, pageSize: Int,userRole: Int): Result<Page<ExamVO>>
     fun getExamById(examId: Long): Result<ExamVO>
     fun addExam(insertExamDTO: InsertExamDTO): Result<*>
     fun updateExam(updateExamDTO: UpdateExamDTO): Result<*>

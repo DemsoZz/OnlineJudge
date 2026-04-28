@@ -15,6 +15,7 @@ import com.mybatisflex.core.paginate.Page
 import com.mybatisflex.core.query.QueryWrapper
 import com.mybatisflex.spring.service.impl.ServiceImpl
 import jakarta.annotation.Resource
+import org.apache.ibatis.jdbc.Null
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -23,18 +24,52 @@ class TopicLabelServiceImpl : ServiceImpl<TopicLabelMapper, TopicLabel>(), Topic
     @Resource
     var labelMapper: LabelMapper? = null
     @Transactional
-    override fun addLabelToTopic(topicId: Long, labelIds: ArrayList<Long>): Result<*> {
-        val topicLabels = ArrayList<TopicLabel>()
-        for (i in 0 until labelIds.size) {
-            val topicLabel = TopicLabel()
-            topicLabel.labelId = labelIds[i]
-            topicLabel.topicId = topicId
-            topicLabels.add(topicLabel)
-        }
-        val i = mapper!!.insertBatch(topicLabels)
+    override fun addLabelToTopic(topicId: Long, labelIds: ArrayList<Long>?): Result<*> {
+        var i = 0
+    for (label in labelIds!!) {
+        val topicLabel = TopicLabel()
+        topicLabel.labelId = label
+        topicLabel.topicId = topicId
+
+        i += mapper!!.insert(topicLabel)
+    }
+
         if (i > 0)
             return success<Any>()
         throw ServiceException(ServiceExceptionEnum.OPERATE_ERROR)
+    }
+
+    @Transactional
+    override fun addLabel(topicId: Long?, labelId: ArrayList<Long>?): Result<*> {
+        val topicLabels = ArrayList<TopicLabel>()
+        if (labelId != null) {
+            for (i in 0 until labelId.size) {
+                val topicLabel = TopicLabel()
+                topicLabel.labelId = labelId?.get(i)
+                topicLabel.topicId = topicId
+                topicLabels.add(topicLabel)
+            }
+        }
+        val i = mapper!!.insertBatch(topicLabels)
+        if (i>0)
+            return success<Any>()
+        throw ServiceException(ServiceExceptionEnum.OPERATE_ERROR)
+    }
+
+    override fun getxuanLabels(topicId: Long, pageNo: Int, pageSize: Int): Result<Page<Label>> {
+        val wrapper = QueryWrapper.create()
+            .select(LABEL.ALL_COLUMNS).from(LABEL)
+            .where(LABEL.LABEL_ID.`in`(
+                QueryWrapper.create()
+                    .select(LABEL.LABEL_ID)
+                    .from(LABEL)
+                    .innerJoin<QueryWrapper>(TOPIC_LABEL)
+                    .on(LABEL.LABEL_ID.eq(TOPIC_LABEL.LABEL_ID))
+                    .and(TOPIC_LABEL.TOPIC_ID.eq(topicId))
+            )
+            ).orderBy(LABEL.LABEL_ID.asc())
+        val labels = labelMapper!!.paginate(Page.of(pageNo, pageSize), wrapper)
+        return success(labels)
     }
 
     override fun getOptionalLabels(topicId: Long, pageNo: Int, pageSize: Int): Result<Page<Label>> {
@@ -64,4 +99,8 @@ class TopicLabelServiceImpl : ServiceImpl<TopicLabelMapper, TopicLabel>(), Topic
             return success<Any>()
         throw ServiceException(ServiceExceptionEnum.OPERATE_ERROR)
     }
+
+
+
+
 }

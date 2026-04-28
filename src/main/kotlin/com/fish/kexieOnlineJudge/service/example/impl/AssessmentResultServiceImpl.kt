@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 class AssessmentResultServiceImpl: ServiceImpl<AssessmentResultMapper, AssessmentResult>(), AssessmentResultService {
     @Transactional
+//    Assessment 评估
     override fun addAssessmentResult(assessmentResult: AssessmentResult): Boolean {
         val i = mapper.insert(assessmentResult)
         return i > 0
@@ -19,7 +20,7 @@ class AssessmentResultServiceImpl: ServiceImpl<AssessmentResultMapper, Assessmen
      * 通过存在数据库表中hash字段来查找测评结果
      *
      * 使用的是SHA1算法，直接用 = 判断
-     *
+     * SHA-1（Secure Hash Algorithm 1）是一种哈希算法，用于将任意长度的数据映射为一个固定长度（160 位）的哈希值
      * 若存在hash值相同的代码，则返回测评的结果
      *
      */

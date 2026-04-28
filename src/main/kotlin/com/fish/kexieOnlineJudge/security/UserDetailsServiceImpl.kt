@@ -16,6 +16,8 @@ class UserDetailsServiceImpl(
     val roleMapper: RoleMapper
 ) : UserDetailsService {
     @Throws(UsernameNotFoundException::class)
+    //UserDetails接口：提供核心用户信息。通过UserDetailsService根据用户名获取处理的用户信息要封装成UserDetails对象返回。然后将这些信息封装到Authentication对象中
+
     override fun loadUserByUsername(username: String): UserDetails {
         val account = accountMapper.getAccountByEmail(username)
         account?.let {

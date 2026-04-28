@@ -9,9 +9,21 @@ import com.fish.kexieOnlineJudge.entity.pojo.account.Account
 import com.fish.kexieOnlineJudge.exception.ServiceException
 import com.fish.kexieOnlineJudge.exception.ServiceExceptionEnum
 import com.fish.kexieOnlineJudge.service.account.AccountService
+import com.fish.kexieOnlineJudge.utils.ResultUtil.success
 import com.mybatisflex.core.paginate.Page
+import io.lettuce.core.dynamic.annotation.Param
 import jakarta.validation.Valid
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.Paths
+import java.util.*
+import kotlin.collections.HashMap
+import kotlin.jvm.Throws
+import kotlin.math.log
 
 /**
  * @author BridgeFish
@@ -39,6 +51,50 @@ class AccountController(val accountService: AccountService) {
         return accountService.register(registerAccountDTO!!)
     }
 
+    //根据用户名查信息
+    @PostMapping("/getAccount")
+    fun getAccount(@RequestBody request: Account): Result<*> {
+        val nickname = request.nickname
+        return accountService.getAccount(nickname!!);
+
+    }
+
+//    // 本地存储图片
+//    @PostMapping("/upload")
+//    @Throws
+//    fun avatar (@RequestParam("file") file:MultipartFile):Result<*>{
+//        val originalFilename = file.getOriginalFilename()
+//        val filename= UUID.randomUUID().toString()+ originalFilename?.let { originalFilename.substring(it.lastIndexOf(".")) }
+//        file.transferTo( File("D:\\koj_like\\avatar\\"+filename))
+//        val avatarPath="D:\\koj_like\\avatar\\"+filename
+//        return accountService.avatar(avatarPath!!)
+//    }
+
+    @Value("\${app.file.avatar-dir}")
+    lateinit var avatarDir: String
+
+    @Value("\${app.file.base-url}")
+    lateinit var baseUrl: String
+
+    @PostMapping("/upload")
+    @Throws
+    fun avatar(@RequestParam("file") file: MultipartFile): Result<*> {
+        // 确保目录存在
+        val uploadPath = Paths.get(avatarDir)
+        Files.createDirectories(uploadPath)
+
+        val originalFilename = file.originalFilename
+        val extension = originalFilename?.substringAfterLast(".", "")
+        val filename = "${UUID.randomUUID()}.${extension ?: "png"}"
+
+        val filePath = uploadPath.resolve(filename)
+        file.transferTo(filePath.toFile())
+
+        // 返回可访问的URL而不是服务器路径
+        val avatarUrl = "$baseUrl$filename"
+        return accountService.avatar(avatarUrl)
+    }
+
     /**
      * 更新用户信息,由用户自己发出才有效
      * @return 响应code为200表示请求成功
@@ -50,6 +106,7 @@ class AccountController(val accountService: AccountService) {
 
     @PutMapping("/user/changePassword")
     fun changePassword(@RequestBody @Valid passwordDTO: PasswordDTO): Result<*> {
+
         return accountService.changePassword(passwordDTO)
     }
 
@@ -85,6 +142,10 @@ class AccountController(val accountService: AccountService) {
         throw ServiceException(ServiceExceptionEnum.SELECT_NOT_IN)
     }
 
+    // 获取所有用户以及id(用于@用户)
+    @GetMapping("/user/allgets")
+    fun allgets():Result<*> =accountService.allgets()
+
     /**
      *
      * 切换用户身份
@@ -98,5 +159,11 @@ class AccountController(val accountService: AccountService) {
         @PathVariable roleId: Long?
     ): Result<*> {
         return accountService.changeAccountRole(userId!!, roleId!!)
+    }
+
+    //获取一些数据
+    @GetMapping("/card/get")
+    fun getCards():Result<*> {
+        return accountService.getCards()
     }
 }

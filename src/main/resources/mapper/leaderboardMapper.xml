@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fish.kexieOnlineJudge.mapper.ranking.LeaderboardMapper">
+
+    <select id="selectLeaderboards" resultType="com.fish.kexieOnlineJudge.entity.vo.LeaderboardVO">
+        SELECT user_id,total_submissions,ac_submissions,acceptance_rate,ranking
+        FROM oj_leaderboard
+        WHERE
+            period_type = #{periodType}
+        AND
+            period_date = #{periodDate}
+        ORDER BY
+        <choose>
+            <when test="orderBy == 'acceptance_rate'">
+                acceptance_rate DESC
+            </when>
+            <when test="orderBy == 'ac_submissions'">
+                ac_submissions DESC
+            </when>
+            <otherwise>
+                acceptance_rate DESC  <!-- 默认排序 -->
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <insert id="batchUpdateLeaderboards">
+        INSERT INTO oj_leaderboard
+        (user_id, period_type, period_date, total_submissions, ac_submissions,acceptance_rate,ranking)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.userId},
+            #{item.periodType},
+            #{item.periodDate},
+            #{item.totalSubmissions},
+            #{item.acSubmissions},
+            #{item.acceptanceRate},
+            #{item.ranking}
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        total_submissions = VALUES(total_submissions),
+        ac_submissions = VALUES(ac_submissions),
+        acceptance_rate = VALUES(acceptance_rate),
+        ranking = VALUES(ranking)
+    </insert>
+
+</mapper>

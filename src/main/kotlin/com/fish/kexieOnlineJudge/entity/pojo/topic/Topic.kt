@@ -64,5 +64,5 @@ open class Topic: Serializable {
      */
     val precautions: String? = null
     val from: String? = null
-    val enabled: Boolean? = null
+    val topicEnabled: Int? = null
 }

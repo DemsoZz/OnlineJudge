@@ -17,6 +17,7 @@ class AccountVO(): Serializable {
      * 性别
      */
     var gender: String? = null
+    var studentId :String? =null
     /**
      * 专业
      */
@@ -38,6 +39,7 @@ class AccountVO(): Serializable {
      */
     var roleId: String? = null
     constructor(account: Account) : this() {
+        this.studentId=account.studentId
         this.userId = account.userId
         this.email = account.email
         this.blogAddress = account.blogAddress
@@ -46,6 +48,10 @@ class AccountVO(): Serializable {
         this.gender = account.gender
         this.githubAddress = account.githubAddress
         this.nickname = account.nickname
-        this.roleId = if (account.roleId?.toInt() == 1) "管理员" else "普通用户"
+//        this.roleId = if (account.roleId?.toInt() == 1) "管理员" else "普通用户"
+        //userid为1的设为root
+        this.roleId = if (account.userId?.toInt() == 1) "ROOT"
+                        else if (account.roleId?.toInt() == 1)"管理员"
+                            else "普通用户"
     }
 }

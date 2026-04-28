@@ -6,8 +6,12 @@
     <update id="updateInfo" parameterType="com.fish.kexieOnlineJudge.entity.dto.column.UpdateColumnDTO">
         update oj_column
         <set>
-            <if test="columnName != null">`column_name` = #{columnName}</if>
-            <if test="columnDescribe != null">`column_describe` = #{columnDescribe}</if>
+            <if test="columnName != null">
+            `column_name` = #{columnName},
+            </if>
+            <if test="columnDescribe != null">
+            `column_describe` = #{columnDescribe}
+            </if>
         </set>
         where column_id = #{columnId}
     </update>
@@ -17,4 +21,101 @@
         </selectKey>
         insert into oj_column(column_name, column_describe) value (#{columnName}, #{columnDescribe})
     </insert>
+
+    <!-- 分页查询主表ID -->
+    <select id="selectColumnIds" resultType="long">
+        SELECT column_id
+        FROM oj_column
+        <choose>
+            <when test="userRole == 2">
+                WHERE enabled = 1
+            </when>
+        </choose>
+        ORDER BY ${orderBy}
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 联查完整数据 -->
+    <select id="selectColumnsWithAssociations" resultMap="columnVOResultMap">
+        SELECT
+        c.column_id, c.column_name, c.enabled, c.column_describe,
+        t.topic_id, t.title,t.topic_enabled,t.difficulty,
+        l.label_id, l.label_name
+        FROM oj_column c
+        LEFT JOIN oj_column_topic ct ON ct.column_id = c.column_id
+        LEFT JOIN oj_topic t ON t.topic_id = ct.topic_id
+        LEFT JOIN oj_topic_label tl ON tl.topic_id = t.topic_id
+        LEFT JOIN oj_label l ON l.label_id = tl.label_id
+        WHERE c.column_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+
+        <choose>
+            <when test="userRole == 2">
+                AND c.enabled = 1
+            </when>
+        </choose>
+
+        ORDER BY ${orderBy}
+
+    </select>
+
+    <!-- 1. 分页查询匹配关键字的 Column ID -->
+    <select id="selectColumnIdsByKeyword" resultType="long">
+        SELECT column_id
+        FROM oj_column
+        WHERE(
+            column_name LIKE CONCAT('%', #{keyword}, '%')
+                OR column_describe LIKE CONCAT('%', #{keyword}, '%')
+            )
+        ORDER BY ${orderBy}
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 3. 统计匹配关键字的 Column 总数 -->
+    <select id="selectCountByKeyword" resultType="long">
+        SELECT COUNT(*)
+        FROM oj_column
+        WHERE(
+            column_name LIKE CONCAT('%', #{keyword}, '%')
+                OR column_describe LIKE CONCAT('%', #{keyword}, '%')
+            )
+    </select>
+
+    <!-- 结果映射 -->
+    <resultMap id="columnVOResultMap" type="com.fish.kexieOnlineJudge.entity.vo.ColumnVO">
+        <!-- 主表字段 -->
+        <id property="columnId" column="column_id"/>
+        <result property="columnName" column="column_name"/>
+        <result property="columnDescribe" column="column_describe"/>
+        <result property="enabled" column="enabled"/>
+
+        <!-- 第一级嵌套：topics -->
+        <collection property="topicVOS" ofType="com.fish.kexieOnlineJudge.entity.vo.TopicVO">
+            <id property="topicId" column="topic_id"/>
+            <result property="title" column="title"/>
+            <result property="topicEnabled" column="topic_enabled"/>
+            <result property="difficulty" column="difficulty"/>
+
+            <!-- 第二级嵌套：labels -->
+            <collection property="labels" ofType="com.fish.kexieOnlineJudge.entity.pojo.label.Label">
+                <id property="labelId" column="label_id"/>
+                <result property="labelName" column="label_name"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <!-- 查询总数 -->
+    <select id="selectEnabledColumnCount" resultType="long">
+        SELECT COUNT(1) FROM oj_column
+        <choose>
+        <when test="userRole == 2">
+            WHERE enabled = 1
+        </when>
+        </choose>
+    </select>
+
+
+
 </mapper>

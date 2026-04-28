@@ -13,8 +13,8 @@ import java.io.Serializable
 @Table(value = "oj_exam_topic")
 open class ExamTopic: Serializable {
     @Id
-    var examId: Long? = null
+     var examId: Long? = null
     @Id
     var topicId: Long? = null
-    var examScore: Long? = null
+    var score: Long? = null
 }

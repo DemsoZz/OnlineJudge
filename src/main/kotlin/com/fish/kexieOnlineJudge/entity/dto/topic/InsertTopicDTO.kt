@@ -1,6 +1,7 @@
 package com.fish.kexieOnlineJudge.entity.dto.topic
 
 import com.fish.kexieOnlineJudge.entity.dto.example.InsertExampleDTO
+import com.fish.kexieOnlineJudge.entity.pojo.label.Label
 import jakarta.validation.constraints.*
 import java.io.Serializable
 
@@ -31,6 +32,8 @@ class InsertTopicDTO: Serializable {
     val from: String? = null
     @NotEmpty(message = "题目样例不能为空")
     val examples: ArrayList<InsertExampleDTO>? = null
-    @NotEmpty(message = "至少选择一个标签")
     val labelsId: ArrayList<Long>? = null
+
+    val topicEnabled: Int? = null
+    val columnId:Long? = null
 }

@@ -35,8 +35,11 @@ data class RunJudgeDTO(
     val case: List<Case>
 ): Serializable
 
+// 样例ID、输入、输出
 data class Case(
     val caseId: Long,
+
+    // in是一个关键字，加上 ` `后可以当做普通变量了
     val `in`: String,
     val out: String,
 ): Serializable {

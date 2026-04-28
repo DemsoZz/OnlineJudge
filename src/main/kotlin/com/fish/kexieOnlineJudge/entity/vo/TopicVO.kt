@@ -7,6 +7,7 @@ import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer
 import com.fish.kexieOnlineJudge.entity.pojo.label.Label
 import com.mybatisflex.annotation.RelationOneToOne
+import jdk.jfr.Enabled
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -21,6 +22,9 @@ data class TopicVO(
     var limitedTime: Long? = null,
     var inputDescribe: String? = null,
     var outputDescribe: String? = null,
+    var enabledSolution: Boolean? = null,
+    var topicEnabled: Int? = null,
+
     @JsonSerialize(using = LocalDateTimeSerializer::class)
     @JsonDeserialize(using = LocalDateTimeDeserializer::class)
     var updateTime: LocalDateTime? = null,
@@ -28,5 +32,6 @@ data class TopicVO(
     var from: String? = null,
     var labels: ArrayList<Label>? = null,
     @RelationOneToOne(selfField = "uploadUserId", targetField = "userId", targetTable = "oj_account")
-    var uploadUser: UploadAccount? = null
+    var uploadUser: UploadAccount? = null,
+    var score: Int? = null
 ) : Serializable

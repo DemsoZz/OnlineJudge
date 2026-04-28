@@ -26,15 +26,19 @@ class LoginAccount @JsonCreator constructor(
     override fun getUsername(): String {
         return account.email!!
     }
+    //是否未过期
     override fun isAccountNonExpired(): Boolean {
         return true
     }
+    //是否未锁定
     override fun isAccountNonLocked(): Boolean {
         return true
     }
+    //凭证是否未过期
     override fun isCredentialsNonExpired(): Boolean {
         return true
     }
+    //是否可用
     override fun isEnabled(): Boolean {
         return account.enabled!!
     }

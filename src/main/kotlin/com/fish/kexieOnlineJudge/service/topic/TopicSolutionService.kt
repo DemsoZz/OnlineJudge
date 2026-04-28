@@ -2,11 +2,14 @@ package com.fish.kexieOnlineJudge.service.topic
 
 import com.fish.kexieOnlineJudge.common.Result
 import com.fish.kexieOnlineJudge.entity.dto.topic.InsertTopicSolutionDTO
+import com.fish.kexieOnlineJudge.entity.dto.topic.UpdateTopicSolutionDTO
 import com.fish.kexieOnlineJudge.entity.pojo.topic.TopicSolution
 import com.fish.kexieOnlineJudge.entity.vo.PreviewTopicSolution
 import com.fish.kexieOnlineJudge.entity.vo.TopicSolutionVO
 import com.mybatisflex.core.paginate.Page
 import com.mybatisflex.core.service.IService
+import org.springframework.core.io.ByteArrayResource
+import org.springframework.http.ResponseEntity
 
 interface TopicSolutionService : IService<TopicSolution> {
     /**
@@ -24,7 +27,7 @@ interface TopicSolutionService : IService<TopicSolution> {
      * 获取一道题目的全部题解
      * @param topicId 题目id
      */
-    fun getAllSolutions(topicId: Long?, pageNo: Int, pageSize: Int) : Result<Page<PreviewTopicSolution>>
+    fun getAllSolutions(topicId: Long?, pageNo: Int, pageSize: Int, userId: Long, sortBy: String?) : Result<Page<PreviewTopicSolution>>
     /**
      * 设置置顶和取消置顶
      * @param topicId 题目id
@@ -36,4 +39,8 @@ interface TopicSolutionService : IService<TopicSolution> {
      * @param solutionId 题解id
      */
     fun changeStatus(topicId: Long?, solutionId: Long?, action: Boolean) : Result<*>
+    fun updateSolution(updateTopicSolutionDTO: UpdateTopicSolutionDTO): Result<*>
+    fun getcount(topicId: Long): Result<*>
+
+    fun exportSolutionPdf(solutionId: Long): ResponseEntity<ByteArrayResource>
 }

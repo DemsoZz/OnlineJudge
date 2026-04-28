@@ -21,7 +21,7 @@
             #{email}, #{password},
             <if test="nickname != null">#{nickname},</if>
             <if test="avatar != null">#{avatar},</if>
-            <if test="studentId != null">#{student_id},</if>
+            <if test="studentId != null">#{studentId},</if>
             <if test="username != null">#{username},</if>
             <if test="gender != null">#{gender},</if>
             <if test="specialty != null">#{specialty},</if>
@@ -40,6 +40,8 @@
             <if test="qq != null">`qq`=#{qq},</if>
             <if test="blogAddress != null">`blog_address`=#{blogAddress},</if>
             <if test="githubAddress != null">`github_address`=#{githubAddress},</if>
+            <if test="studentId != null">`student_id`=#{studentId},</if>
+
         </set>
         where user_id = #{userId}
     </update>

@@ -4,6 +4,7 @@ import com.fish.kexieOnlineJudge.entity.dto.account.RegisterAccountDTO
 import com.fish.kexieOnlineJudge.entity.dto.account.UpdateAccountDTO
 import com.fish.kexieOnlineJudge.entity.pojo.account.Account
 import com.mybatisflex.core.BaseMapper
+import org.apache.ibatis.annotations.Delete
 import org.apache.ibatis.annotations.Param
 import org.apache.ibatis.annotations.Select
 import org.apache.ibatis.annotations.Update
@@ -23,4 +24,13 @@ interface AccountMapper : BaseMapper<Account> {
     fun getAccount(@Param("userId") userId: String): Account
     fun addAccount(registerAccountDTO: RegisterAccountDTO): Int
     fun updateAccount(updateAccountDTO: UpdateAccountDTO): Int
+
+    @Select("select student_id from oj_account where course_id = #{courseId}")
+    fun getCourseStudents(courseId: Long):List<String>
+
+    @Select("select nickname from oj_account where user_id = #{userId}")
+    fun getName(@Param("userId") userId: String):String
+
+    @Update("update oj_account set course_id = null where user_id = #{userId}")
+    fun deleteCourse(userId: Long): Int
 }

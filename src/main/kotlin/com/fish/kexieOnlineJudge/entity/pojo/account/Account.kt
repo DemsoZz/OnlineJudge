@@ -38,6 +38,10 @@ open class Account: Serializable {
      */
     val studentId: String? = null
     /**
+     * 班级Id
+     */
+    val courseId: Long? = null
+    /**
      * 姓名
      */
     val username: String? = null

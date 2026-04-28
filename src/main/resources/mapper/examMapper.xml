@@ -5,9 +5,10 @@
 <mapper namespace="com.fish.kexieOnlineJudge.mapper.exam.ExamMapper">
     <insert id="insertExamDTO" parameterType="com.fish.kexieOnlineJudge.entity.dto.exam.InsertExamDTO">
         <selectKey keyProperty="examId" order="AFTER" resultType="java.lang.Long" statementType="PREPARED">
-            select @@IDENTITY as examId
+            select LAST_INSERT_ID() as examId
         </selectKey>
-        insert into oj_exam(`host_id`, `describe`) value (#{hostId}, #{describe})
+        insert into oj_exam(`host_id`, `describe`,`start_time`,`end_time`)
+        values (#{hostId}, #{describe},#{startTime},#{endTime})
     </insert>
     <update id="updateExamDTO" parameterType="com.fish.kexieOnlineJudge.entity.dto.exam.UpdateExamDTO">
         update oj_exam
@@ -20,4 +21,89 @@
         </set>
         where exam_id = #{examId}
     </update>
+
+    <!-- 根据 examId 删除 -->
+    <delete id="deleteByExamId" parameterType="long">
+        DELETE FROM oj_exam_topic
+        WHERE exam_id = #{examId}
+    </delete>
+
+    <!--分页查询 Exam ID -->
+    <select id="selectExamIds" resultType="long">
+        SELECT exam_id
+        FROM oj_exam
+        <choose>
+            <when test="userRole == 2">
+                WHERE enabled = 1
+            </when>
+        </choose>
+        ORDER BY ${orderBy}
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!--查询完整数据（关联 Topic 和 Label） -->
+    <resultMap id="ExamVOResultMap" type="com.fish.kexieOnlineJudge.entity.vo.ExamVO">
+        <id column="exam_id" property="examId"/>
+        <result column="describe" property="describe"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="enabled" property="enabled"/>
+
+        <association property="host" javaType="com.fish.kexieOnlineJudge.entity.vo.UploadAccount">
+            <id column="userId" property="userId"/>
+            <result column="nickname" property="nickname"/>
+            <result column="avatar" property="avatar"/>
+        </association>
+
+        <!-- 关联 Topic 集合 -->
+        <collection property="topicVOS" ofType="com.fish.kexieOnlineJudge.entity.vo.TopicVO">
+            <id  property="topicId" column="topic_id"/>
+            <result property="title" column="title"/>
+
+            <!-- 关联 Label 集合 -->
+            <collection property="labels" ofType="com.fish.kexieOnlineJudge.entity.pojo.label.Label">
+                <id property="labelId" column="label_id"/>
+                <result property="labelName" column="label_name"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <select id="selectExamsWithAssociations" resultMap="ExamVOResultMap">
+        SELECT
+        e.exam_id, e.describe,e.start_time,e.end_time,e.enabled,
+        t.topic_id, t.title,
+        l.label_id, l.label_name,
+        a.user_id, a.nickname, a.avatar
+        FROM
+        oj_exam e
+        LEFT JOIN oj_exam_topic et ON e.exam_id = et.exam_id
+        LEFT JOIN oj_topic t ON t.topic_id = et.topic_id AND t.topic_enabled = true
+        LEFT JOIN oj_topic_label tl ON t.topic_id = tl.topic_id
+        LEFT JOIN oj_label l ON l.label_id = tl.label_id
+        LEFT JOIN oj_account a ON e.host_id = a.user_id
+        WHERE
+        e.exam_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+
+        <choose>
+            <when test="userRole == 2">
+                AND e.enabled = 1
+            </when>
+        </choose>
+
+        ORDER BY ${orderBy}
+    </select>
+
+    <!--统计 Exam 总数 -->
+    <select id="selectExamCount" resultType="long">
+        SELECT COUNT(*)
+        FROM oj_exam
+        <choose>
+            <when test="userRole == 2">
+                WHERE enabled = 1
+            </when>
+        </choose>
+    </select>
 </mapper>

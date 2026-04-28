@@ -8,7 +8,7 @@ import java.io.BufferedReader
 import java.io.ByteArrayInputStream
 import java.io.InputStreamReader
 /**
- * 一个RequestWrapper, 用于服务日志过滤器中构造可复用的流
+ * 一个RequestWrapper, 用于服务日志过滤器中构造可复用的流,使HttpServletRequest的输入流可重复读取
  * @author fish
  */
 class RepeatableReadRequestWrapper(request: HttpServletRequest): HttpServletRequestWrapper(request) {

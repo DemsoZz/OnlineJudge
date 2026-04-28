@@ -5,6 +5,9 @@ import com.fish.kexieOnlineJudge.entity.dto.exam.InsertExamDTO
 import com.fish.kexieOnlineJudge.entity.dto.exam.UpdateExamDTO
 import com.fish.kexieOnlineJudge.entity.vo.ExamVO
 import com.fish.kexieOnlineJudge.service.exam.ExamService
+import com.fish.kexieOnlineJudge.service.exam.ExamTopicService
+import com.fish.kexieOnlineJudge.utils.ResultUtil
+import com.fish.kexieOnlineJudge.utils.ResultUtil.success
 import com.mybatisflex.core.paginate.Page
 import jakarta.validation.Valid
 import org.springframework.web.bind.annotation.*
@@ -15,13 +18,14 @@ import org.springframework.web.bind.annotation.*
  * 考试相关的控制器
  */
 @RestController
-class ExamController(val examService: ExamService) {
+class ExamController(val examService: ExamService,val examTopicService: ExamTopicService) {
     @GetMapping("/exam/gets")
     fun getExams(
         @RequestParam(defaultValue = "1") pageNo: Int,
-        @RequestParam(defaultValue = "5") pageSize: Int
+        @RequestParam(defaultValue = "5") pageSize: Int,
+        @RequestParam(defaultValue = "2") userRole: Int
     ): Result<Page<ExamVO>> {
-        return examService.getExams(pageNo, pageSize)
+        return examService.getExams(pageNo, pageSize,userRole)
     }
 
     @GetMapping("/exam/get/{examId}")
@@ -35,8 +39,15 @@ class ExamController(val examService: ExamService) {
     }
 
     @PutMapping("/admin/exam/update")
-    fun updateExam(@RequestBody @Valid updateExamDTO: UpdateExamDTO): Result<*> {
-        return examService.updateExam(updateExamDTO)
+    fun updateExam(@RequestBody @Valid updateExamDTO: UpdateExamDTO): Result<Any> {
+        val examTopicResult =  examTopicService.updateTopicsToExam(updateExamDTO.examId!!, updateExamDTO.topicVOS)
+        val examUpdateResult = examService.updateExam(updateExamDTO)
+        return if(examTopicResult.code==200&&examUpdateResult.code==200){
+            success()
+        }else{
+            Result(-2001,"未知异常")
+        }
+
     }
 
     @PutMapping("/admin/exam/changeStatus/{examId}")

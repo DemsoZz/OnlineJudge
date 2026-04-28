@@ -19,13 +19,14 @@ import java.time.LocalDateTime
 @Table(value = "oj_message")
 open class Message: Serializable {
     @Id(keyType = KeyType.Auto)
-    val messageId: Long? = null
-    val typeId: Long? = null
-    val title: String? = null
-    val content: String? = null
-    val sendToUserId: String? = null
+    var messageId: Long? = null
+    var typeId: Long? = null
+    var userId: Long? = null
+    var title: String? = null
+    var content: String? = null
+    var sendToUserId: String? = null
     @JsonSerialize(using = LocalDateTimeSerializer::class)
     @JsonDeserialize(using = LocalDateTimeDeserializer::class)
-    val sendTime: LocalDateTime? = null
+    var sendTime: LocalDateTime? = null
     var isRead: Boolean = false
 }

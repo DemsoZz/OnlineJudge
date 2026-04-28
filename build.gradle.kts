@@ -27,6 +27,16 @@ configurations {
     }
 }
 
+repositories {
+    maven {
+        url = uri( "https://maven.aliyun.com/repository/public")
+    }
+    maven {
+        url = uri( "https://mirrors.tuna.tsinghua.edu.cn/maven/repos/public")
+    }
+    mavenCentral()
+}
+
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
@@ -44,6 +54,12 @@ dependencies {
     implementation("com.mybatis-flex:mybatis-flex-kotlin-extensions:1.0.5")
     implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.22")
     implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+
+    implementation("org.apache.poi:poi-ooxml:5.2.3")
+    implementation("org.apache.poi:poi:5.2.3")
+    implementation("com.itextpdf:itextpdf:5.5.13.3")
+
     // runtimeOnly
     runtimeOnly("com.mysql:mysql-connector-j")
     // annotation
@@ -53,6 +69,7 @@ dependencies {
     testImplementation("org.springframework.security:spring-security-test")
     // kapt
     kapt("com.mybatis-flex:mybatis-flex-processor:1.7.3")
+
 }
 dependencyManagement {
     imports {
@@ -75,5 +92,4 @@ tasks.withType<Test> {
 tasks.bootBuildImage {
     builder.set("paketobuildpacks/builder-jammy-base:latest")
 }
-
 

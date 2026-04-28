@@ -41,6 +41,15 @@ class ColumnController(val columnService: ColumnService, val columnTopicService:
         return columnTopicService.addTopicToColumn(columnId!!, topicIds!!)
     }
 
+    @PostMapping("/admin/addTopic/{columnId}/{topicIds}")
+    fun addTopicToColumn(
+        @PathVariable columnId: Long?,
+        @PathVariable @NotEmpty(message = "至少选一题")  topicIds : ArrayList<Long>
+    ) : Result<*> {
+        return columnTopicService.addTopic(columnId!!, topicIds!!)
+    }
+
+
     /**
      * 获取全部栏目
      * @return 全部栏目,包括栏目内的题目(题目包括其标签)
@@ -48,9 +57,10 @@ class ColumnController(val columnService: ColumnService, val columnTopicService:
     @GetMapping("/column/gets")
     fun getColumns(
         @RequestParam(defaultValue = "1") pageNo: Int,
-        @RequestParam(defaultValue = "5") pageSize: Int
+        @RequestParam(defaultValue = "5") pageSize: Long,
+        @RequestParam(defaultValue = "2") userRole: Int
     ): Result<Page<ColumnVO>> {
-        return columnService.getColumns(pageNo, pageSize)
+        return columnService.getColumns(pageNo, pageSize,userRole)
     }
 
     /**
@@ -59,16 +69,28 @@ class ColumnController(val columnService: ColumnService, val columnTopicService:
      * @return 该栏目的全部信息
      */
     @GetMapping("/column/get/{columnId}")
-    fun getColumn(@PathVariable columnId: Long?): Result<ColumnVO> {
+    fun getColumn(
+        @PathVariable columnId: Long?
+        ): Result<ColumnVO> {
         return columnService.getColumn(columnId!!)
+    }
+
+    @GetMapping("/column/getId/{columnId}")
+    fun getTopicIdColumn(
+        @PathVariable columnId: Long?,
+        @RequestParam(defaultValue = "1") pageNo: Int,
+        @RequestParam(defaultValue = "5") pageSize: Int
+    ): Result<Page<ColumnVO>> {
+        return columnService.getTopicIdColumn(columnId!!)
     }
     @GetMapping("/column/search")
     fun searchColumn(
         @RequestParam(required = true) keyword: String,
         @RequestParam(defaultValue = "1") pageNo: Int,
         @RequestParam(defaultValue = "5") pageSize: Int,
+        @RequestParam(defaultValue = "2") userRole: Int,
         ): Result<Page<ColumnVO>> {
-        return columnService.search(keyword, pageNo, pageSize)
+        return columnService.search(keyword, pageNo, pageSize,userRole)
     }
 
     /**
@@ -82,6 +104,15 @@ class ColumnController(val columnService: ColumnService, val columnTopicService:
         @RequestParam(defaultValue = "10") pageSize: Int
     ): Result<Page<TopicVO>> {
         return columnTopicService.getOptionalTopic(columnId!!, pageNo, pageSize)
+    }
+
+    @GetMapping("/admin/column/getKexuanTopic/{columnId}")
+    fun getKexuanTopic(
+        @PathVariable columnId: Long?,
+        @RequestParam(defaultValue = "1") pageNo: Int,
+        @RequestParam(defaultValue = "10") pageSize: Int
+    ): Result<Page<TopicVO>> {
+        return columnTopicService.getKexuanTopic(columnId!!, pageNo, pageSize)
     }
 
     /**
@@ -128,5 +159,13 @@ class ColumnController(val columnService: ColumnService, val columnTopicService:
         @RequestBody @NotEmpty(message = "至少选择一个题目") topicIds: ArrayList<Long>?
     ) : Result<*> {
         return columnTopicService.removeTopic(columnId!!, topicIds!!)
+    }
+
+    @GetMapping("/admin/deleteTopic/{columnId}")
+    fun shanTopic(
+        @PathVariable columnId: Long?,
+        @RequestParam @NotEmpty(message = "至少选择一个题目") topicIds: Long?
+    ) : Result<*> {
+        return columnTopicService.shanTopic(columnId!!, topicIds!!)
     }
 }
